@@ -1,7 +1,7 @@
 #DATA
 # data_root: /home/share/clr/share/data/Coronary_mix_v4
 # data_root: /home/share/clr/share/data/cag_seg_mix_v5
-data_root: /home/share/clr/share/data/cag_seg_v6
+data_root: /home/share/clr/share/data/cag_seg_v6_pl
 classes: 2
 modality: CT
 
@@ -27,7 +27,7 @@ proj_drop: 0.
 
 
 #TRAIN
-epochs: 600
+epochs: 300
 training_size: [512, 512]    # training crop size
 start_epoch: 0
 aux_loss: True

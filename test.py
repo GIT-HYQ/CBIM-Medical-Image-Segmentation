@@ -90,6 +90,15 @@ def get_parser():
     parser.add_argument('--test_root', type=str, default=None, help='testset root dir')
     parser.add_argument('--test_without_calc', default=False, action='store_true', help='test without calc iou')
     parser.add_argument('--test_without_log', default=False, action='store_true', help='test without write log')
+    # 与训练脚本一致的架构开关（S1/S2/S3/S4/S1b 的 checkpoint 必须用相同构造）
+    parser.add_argument('--guidance_l2', action='store_true', default=False)
+    parser.add_argument('--guidance_l3', action='store_true', default=False)
+    parser.add_argument('--gated_hgm', action='store_true', default=False)
+    parser.add_argument('--fixed_sigma', action='store_true', default=False)
+    parser.add_argument('--freeze_sigma', action='store_true', default=False)
+    parser.add_argument('--dfm_k', type=int, default=5)
+    parser.add_argument('--no_aasm', action='store_true', default=False)
+    parser.add_argument('--no_bottleneck', action='store_true', default=False)
 
     args = parser.parse_args()
 
@@ -104,6 +113,18 @@ def get_parser():
 
     for key, value in config.items():
         setattr(args, key, value)
+
+    # 架构开关（get_model 读取这些派生字段）
+    if args.fixed_sigma and args.freeze_sigma:
+        raise ValueError('--fixed_sigma (classic K=9) and --freeze_sigma are exclusive')
+    if args.dfm_k < 2:
+        raise ValueError('--dfm_k must be >= 2')
+    args.dfm_sigmas = tuple(1.0 + 8.0 * i / (args.dfm_k - 1)
+                            for i in range(args.dfm_k))
+    args.freeze_sigma = bool(getattr(args, 'freeze_sigma', False))
+    args.learnable_sigma = not (args.fixed_sigma or args.freeze_sigma)
+    args.aasm = not args.no_aasm
+    args.bottleneck = not args.no_bottleneck
 
     if args.test_root is not None:
         args.data_root = args.test_root

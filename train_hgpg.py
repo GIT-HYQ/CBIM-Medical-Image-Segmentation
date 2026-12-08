@@ -107,8 +107,12 @@ def train_net(net, args, ema_net=None, fold_idx=0):
         resume_load_optimizer_checkpoint(optimizer, args)
 
     criterion = nn.CrossEntropyLoss(weight=torch.tensor(args.weight).cuda().float())
-    # criterion_dl = DiceLoss()
-    criterion_dl = CombinedGeometricLoss() # 增强连通性
+    # loss ablation: 'dice' matches train.py (CE+Dice) so that a geometric-prior
+    # arm differs from the plain backbone in exactly one factor.
+    if getattr(args, 'loss', 'combined') == 'dice':
+        criterion_dl = DiceLoss()
+    else:
+        criterion_dl = CombinedGeometricLoss() # 增强连通性
     
     scaler = torch.cuda.amp.GradScaler() if args.amp else None
 
@@ -310,13 +314,17 @@ def get_parser():
     parser.add_argument('--unique_name', type=str, default='test', help='unique experiment name')
     
     parser.add_argument('--gpu', type=str, default='0')
-    parser.add_argument('--reproduce_seed', type=int, default=42)
+    parser.add_argument('--reproduce_seed', type=int, default=None,
+                        help='override the seed in the config (default: use config value; '
+                             'required for multi-seed runs)')
     parser.add_argument('--save', action='store_true', help='save images')
     parser.add_argument('--save_path', type=str, default=None, help='save images path')
     parser.add_argument('--test_root', type=str, default=None, help='testset root dir')
     parser.add_argument('--guidance_l2', action='store_true', default=False, help='enable guidance level 2')
     parser.add_argument('--guidance_l3', action='store_true', default=False, help='enable guidance level 3')
     parser.add_argument('--gated_hgm', action='store_true', default=False, help='enable gated hgm')
+    parser.add_argument('--loss', type=str, default='combined', choices=['combined', 'dice'],
+                        help="auxiliary loss: 'combined' (Dice+0.5*topo) or 'dice' (Dice only, same as train.py)")
 
     
     args = parser.parse_args()
@@ -330,8 +338,14 @@ def get_parser():
     with open(config_path, 'r') as f:
         config = yaml.load(f, Loader=yaml.SafeLoader)
 
+    seed_cli = args.reproduce_seed
     for key, value in config.items():
         setattr(args, key, value)
+    # 命令行显式给出的种子优先于配置（多随机种子臂需要 S0/S1/S4-seed2）
+    if seed_cli is not None:
+        args.reproduce_seed = seed_cli
+    elif args.reproduce_seed is None:
+        args.reproduce_seed = 42
 
     return args
     

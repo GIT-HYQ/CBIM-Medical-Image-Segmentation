@@ -124,6 +124,8 @@ def validation(net, dataloader, args, mode='Evaluating', writer=None, epoch=0):
                 inputs = inputs.permute(1, 0, 2, 3)
 
             pred = inference(net, inputs, args)
+            if isinstance(pred, (tuple, list)):  # hgpg returns (prob, prior)
+                pred = pred[0]
 
             _, label_pred = torch.max(pred, dim=1)
             label_pred = label_pred.to(torch.int8)
@@ -233,6 +235,8 @@ def validation_without_calc(net, dataloader, args, mode='Evaluating'):
                 inputs = inputs.permute(1, 0, 2, 3)
             
             pred = inference(net, inputs, args)
+            if isinstance(pred, (tuple, list)):  # hgpg returns (prob, prior)
+                pred = pred[0]
 
             _, label_pred = torch.max(pred, dim=1)
             label_pred = label_pred.to(torch.int8)
@@ -324,6 +328,8 @@ def validation_ddp(net, dataloader, args):
                 inputs = inputs.permute(1, 0, 2, 3)
             
             pred = inference(net, inputs, args)
+            if isinstance(pred, (tuple, list)):  # hgpg returns (prob, prior)
+                pred = pred[0]
 
             _, label_pred = torch.max(pred, dim=1)
             

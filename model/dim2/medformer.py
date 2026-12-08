@@ -65,6 +65,7 @@ class MedFormer(nn.Module):
 
         out, semantic_map = self.up3(out, x1, semantic_map, None)
         out, semantic_map = self.up4(out, x0, semantic_map, None)
+        self.last_semantic_map = semantic_map    # E2.4 baseline ordering
 
         out = self.outc(out)
 

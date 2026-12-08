@@ -329,6 +329,8 @@ def validation_ddp(net, dataloader, args):
                 inputs = inputs.permute(1, 0, 2, 3)
             
             pred = inference(net, inputs, args)
+            if isinstance(pred, (tuple, list)):  # hgpg returns (prob, prior)
+                pred = pred[0]
 
             _, label_pred = torch.max(pred, dim=1)
             

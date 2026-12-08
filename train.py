@@ -297,7 +297,9 @@ def get_parser():
     parser.add_argument('--unique_name', type=str, default='test', help='unique experiment name')
     
     parser.add_argument('--gpu', type=str, default='0')
-    parser.add_argument('--reproduce_seed', type=int, default=42)
+    parser.add_argument('--reproduce_seed', type=int, default=None,
+                        help='override the seed in the config (default: use config value; '
+                             'required for multi-seed runs)')
     parser.add_argument('--save', action='store_true', help='save images')
     parser.add_argument('--save_path', type=str, default=None, help='save images path')
     parser.add_argument('--test_root', type=str, default=None, help='testset root dir')
@@ -317,8 +319,14 @@ def get_parser():
     with open(config_path, 'r') as f:
         config = yaml.load(f, Loader=yaml.SafeLoader)
 
+    seed_cli = args.reproduce_seed
     for key, value in config.items():
         setattr(args, key, value)
+    # 命令行显式给出的种子优先于配置（多随机种子臂需要 S0/S1/S4-seed2）
+    if seed_cli is not None:
+        args.reproduce_seed = seed_cli
+    elif args.reproduce_seed is None:  # 配置也没有该键时保持旧默认
+        args.reproduce_seed = 42
 
     return args
     

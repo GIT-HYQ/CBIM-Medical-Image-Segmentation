@@ -1,5 +1,5 @@
 #DATA
-data_root: /home/share/clr/share/data/cag_seg_v6
+data_root: /home/share/clr/share/data/cag_seg_v6_pl   # 病人级重划分（与 Wave A 同一 split）
 classes: 2
 modality: CT
 
@@ -11,7 +11,7 @@ base_chan: 32
 
 
 #TRAIN
-epochs: 600
+epochs: 300   # 统一 300 ep 协议（原 600 ep 仅用于旧 v6 划分）
 training_size: [512, 512]    # training crop size
 start_epoch: 0
 num_workers: 4 # modify this if I/O or augmentation is slow

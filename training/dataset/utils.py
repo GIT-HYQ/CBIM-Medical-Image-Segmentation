@@ -17,8 +17,12 @@ def get_dataset(args, mode, **kwargs):
             return CAGDataset2(args, mode=mode, k_fold=args.k_fold, k=kwargs['fold_idx'], seed=args.split_seed)
         elif args.dataset == 'cag3':
             from .dim2.dataset_cag import CAGDataset3
-            
+
             return CAGDataset3(args, mode=mode, k_fold=args.k_fold, k=kwargs['fold_idx'], seed=args.split_seed)
+        elif args.dataset.startswith('cag2_aise'):  # cag2_aise, cag2_aise_smoke
+            from .dim2.dataset_cag_aise import CAGDatasetAISE
+
+            return CAGDatasetAISE(args, mode=mode, k_fold=args.k_fold, k=kwargs['fold_idx'], seed=args.split_seed)
         elif args.dataset == 'drive':
             from .dim2.dataset_drive import DriveDataset
             
